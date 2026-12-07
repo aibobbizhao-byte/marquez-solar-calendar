@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0e08"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="节气干支"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>节气 · 干支</title>
+<style>*{box-sizing:border-box}html{background:#1a0e08;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;min-height:100vh;min-height:100svh;background:linear-gradient(135deg,#1a0e08 0%,#2a1810 40%,#1f1210 100%);color:#ead0a0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}main{width:100%;max-width:800px;margin:0 auto}@media(max-width:600px){body{padding-top:max(12px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}}</style>
+</head><body><main><!-- SOLAR_WIDGET_BEGIN -->
+<style>
+.solar-card{border:1px solid rgba(205,127,50,.34);border-radius:20px;padding:16px 22px;margin:0 0 24px;display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;background:rgba(98,57,30,.10);color:#ead0a0;}.solar-dial-wrap{min-width:0;margin:0;}.solar-dial{display:block;width:100%;height:auto;overflow:visible;}.solar-track{fill:none;stroke:rgba(218,177,117,.17);stroke-width:1.2;}.solar-spoke{stroke:#d5ba85;stroke-width:.7;opacity:.48;}.solar-term-dot{stroke:none;}.solar-anchor{font-size:17px;fill:#ead0a0;font-weight:400;}.solar-season{font-size:19px;font-weight:400;}.solar-current-name{fill:#f6e5c2;font-weight:700;font-size:40px;}.solar-current-label{fill:#f2cd7c;font-size:16px;font-weight:700;}.solar-countdown{min-width:0;border-left:1px solid rgba(205,127,50,.25);padding:10px 0 10px 30px;}.solar-eyebrow{color:#cdb395;font-size:17px;margin-bottom:14px;}.solar-next-name{color:#fff0d4;font-size:56px;font-weight:700;line-height:1.2;}.solar-count-line{display:flex;gap:8px;align-items:baseline;margin:14px 0 10px;color:#f1c768;line-height:1;}.solar-count-number{font-size:112px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-3px;}.solar-count-unit{font-size:36px;font-weight:600;}.solar-target-date{color:#c9b49d;font-size:18px;line-height:1.7;}.gz-card{border:1px solid rgba(205,127,50,.34);border-radius:20px;padding:20px 24px;margin:-8px 0 24px;background:rgba(98,57,30,.10);color:#ead0a0;}.gz-columns{display:grid;grid-template-columns:repeat(3,1fr);margin:0;text-align:center;}.gz-column+.gz-column{border-left:1px solid rgba(205,127,50,.25);}.gz-label{font-size:15px;color:#cdb395;margin-bottom:8px;}.gz-value{display:flex;justify-content:center;gap:14px;font-size:36px;font-weight:700;line-height:1.3;}.gz-token{display:flex;flex-direction:column;align-items:center;}.gz-god{font-size:14px;font-weight:400;color:#cdb395;line-height:1.5;margin:0 0 5px;}[data-element="金"]{color:#f1c768}[data-element="木"]{color:#96c779}[data-element="水"]{color:#79b8ed}[data-element="火"]{color:#ef8273}[data-element="土"]{color:#c39875}@media(max-width:600px){.gz-card{padding:18px 14px}.gz-value{font-size:30px}.gz-value{gap:8px}.gz-god{font-size:14px}}.solar-card[data-unavailable="true"] .solar-count-line{display:none;}@media(max-width:600px){.solar-card{grid-template-columns:1fr;padding:14px 14px 22px;gap:0;}.solar-dial-wrap{width:min(100%,270px);margin:0 auto;}.solar-countdown{border-left:0;border-top:1px solid rgba(205,127,50,.25);padding:20px 0 0;text-align:center;}.solar-eyebrow{font-size:15px;margin-bottom:8px;}.solar-next-name{font-size:50px;}.solar-count-line{justify-content:center;margin:12px 0;}.solar-count-number{font-size:100px;}.solar-count-unit{font-size:32px;}}</style>
+<section class="solar-card" id="solarCard" aria-label="二十四节气时钟">
+<figure class="solar-dial-wrap">
+<svg class="solar-dial" id="solarDial" viewBox="0 0 400 360" role="img" aria-labelledby="solarDialTitle solarDialDescription">
+<title id="solarDialTitle">二十四节气年轮</title>
+<desc id="solarDialDescription">正在校准北京时间。</desc>
+<defs><filter id="solarGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<circle class="solar-track" cx="200" cy="180" r="139"/>
+<circle class="solar-track" cx="200" cy="180" r="121"/>
+<circle class="solar-track" cx="200" cy="180" r="82"/>
+<g id="solarSpokes"></g>
+<g id="solarDots"></g>
+<g id="solarLabels"></g>
+<g id="solarPointer"><circle r="14" fill="#e8ac44" opacity=".48" filter="url(#solarGlow)"/><circle r="8" fill="#fff2c8" stroke="#efb953" stroke-width="3"/></g>
+<text id="solarCurrentLabel" class="solar-current-label" text-anchor="middle"></text>
+<text id="solarCurrentName" class="solar-current-name" x="200" y="194" text-anchor="middle">—</text>
+</svg>
+</figure>
+<div class="solar-countdown" aria-live="polite" aria-atomic="true">
+<div class="solar-eyebrow">距下一个节气</div>
+<div id="solarNextName" class="solar-next-name">—</div>
+<div class="solar-count-line"><span id="solarDays" class="solar-count-number">—</span><span id="solarUnit" class="solar-count-unit">天</span></div>
+<div id="solarTargetDate" class="solar-target-date">正在校准</div>
+</div>
+</section>
+<section class="gz-card" id="ganzhiCard" aria-label="今日天干地支">
+<div class="gz-columns" aria-live="polite" aria-atomic="true">
+<div class="gz-column"><div class="gz-label">年</div><div class="gz-value" id="ganzhiYear">—</div></div>
+<div class="gz-column"><div class="gz-label">月</div><div class="gz-value" id="ganzhiMonth">—</div></div>
+<div class="gz-column"><div class="gz-label">日</div><div class="gz-value" id="ganzhiDay">—</div></div>
+</div>
+</section>
+<script id="solar-clock-script">
+(() => {
+'use strict';
+const ganzhiState = function ganzhiState(entries, now = Date.now()) {
+const ms=Number(now), offset=28800000, dayMs=86400000;
+if (!Number.isFinite(ms)) return null;
+const mod=(n,b)=>((n%b)+b)%b, stems='甲乙丙丁戊己庚辛壬癸', branches='子丑寅卯辰巳午未申酉戌亥';
+const china=new Date(ms+offset).toISOString(), day=Math.floor((ms+offset)/dayMs);
+const dayIndex=mod(day-Math.floor(Date.UTC(2026,11,7)/dayMs)+51,60);
+const pair=n=>stems[mod(n,10)]+branches[mod(n,12)];
+const next=entries.findIndex(e=>Date.parse(e.at)>ms);
+const jie=next>0?entries.slice(0,next).reverse().find(e=>e.index%2===0):null;
+const year=jie?Number(jie.at.slice(0,4))-(jie.index>=22?1:0):null;
+const month=jie?Math.floor(jie.index/2):null;
+return {date:china.slice(0,10),year:jie?pair(year-4):null,
+month:jie?stems[mod((mod(year-4,10)%5)*2+2+month,10)]+branches[(month+2)%12]:null,
+day:pair(dayIndex),available:!!jie};
+};
+const ganzhiElement = function ganzhiElement(char) {
+return '木木火火土土金金水水水土木木土火火土金金土水'['甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥'.indexOf(char)]||'';
+};
+const ganzhiRelation = function ganzhiRelation(char) {
+const stems='甲乙丙丁戊己庚辛壬癸', gods='比肩 劫财 食神 伤官 偏财 正财 七杀 正官 偏印 正印'.split(' ');
+const hidden={子:'癸',丑:'己癸辛',寅:'甲丙戊',卯:'乙',辰:'戊乙癸',巳:'丙戊庚',午:'丁己',未:'己丁乙',申:'庚壬戊',酉:'辛',戌:'戊辛丁',亥:'壬甲'}[char];
+const name=c=>gods[stems.indexOf(c)]||'';
+return {name:name(hidden?hidden[0]:char),detail:hidden?'本气'+hidden[0]+'·'+name(hidden[0])+'；藏干：'+[...hidden].map(c=>c+name(c)).join('、'):'甲木日主见'+char+'：'+name(char)};
+};
+const solarTermState = function solarTermState(entries, now = Date.now()) {
+const millis = Number(now);
+if (!Number.isFinite(millis)) return null;
+const nextIndex = entries.findIndex(entry => Date.parse(entry.at) > millis);
+if (nextIndex <= 0) return null;
+const current = entries[nextIndex - 1], next = entries[nextIndex];
+const end = Date.parse(next.at);
+const angle = current.index * 15;
+const days = Math.floor((end + 28800000) / 86400000) - Math.floor((millis + 28800000) / 86400000);
+const remainingMinutes = Math.max(1, Math.ceil((end - millis) / 60000));
+const hours = Math.floor(remainingMinutes / 60), minutes = remainingMinutes % 60;
+const china = new Date(millis + 28800000).toISOString();
+return { current, next, angle, days, hours, minutes, remainingMinutes, today: china.slice(0, 10), updatedTime: china.slice(11, 16) };
+};
+const names = '立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒'.split(' ');
+const entries = "h85o9.h8m1c.h92fm.h9iwv.h9zhj.hag71.hax1d.hbe18.hbv5x.hccfj.hctsl.hdb8i.hdsph.hea6h.herls.hf8ya.hfq6s.hg7aj.hgo95.hh52f.hhlqs.hi2ao.hiir5.hiz53.hjfhz.hjvux.hkc9e.hksqg.hl9bb.hlq0m.hm6v4.hmnur.hn4zp.hnm91.ho3mc.hol21.hp2j9.hpk01.hq1fj.hqirv.hr00h.hrh45.hry2t.hsew2.hsvkg.htc4b.htskt.hu8yq.hupbm.hv5oi.hvm2y.hw2jx.hwj4s.hwzu1.hxgoh.hxxo6.hyet1.hyw2i.hzdfq.hzuvn.i0ccp.i0ttt.i1b93.i1slq.i29u4.i2qy2.i37wh.i3opx.i45e3.i4ly4.i52ee.i5isi.i5z57.i6fia.i6vwj.i7cdq.i7syd.i89nt.i8qi3.i97hx.i9omo.ia5wa.ian9g.ib4pe.ibm6i.ic3ni.icl2x.id2fd.idjny.ie0rl.iehq9.ieyjd.iff7r.ifvri.igc81.igslw".split('.').map((v,i)=>{const index=(22+i)%24;return {index,at:new Date(parseInt(v,36)*60000+28800000).toISOString().slice(0,19)+'+08:00',name:names[index]};});
+const colors = ['#91aa65','#c45a2c','#d28b39','#8c9798'];
+const ns = 'http://www.w3.org/2000/svg';
+const card = document.getElementById('solarCard');
+if (!card) return;
+function position(angle, radius=121) { const radians=(angle-90)*Math.PI/180; return {x:200+Math.cos(radians)*radius,y:180+Math.sin(radians)*radius}; }
+function element(tag, attributes, parent, text) { const node=document.createElementNS(ns,tag); for(const [key,value] of Object.entries(attributes)) node.setAttribute(key,String(value)); if(text) node.textContent=text; parent.appendChild(node); return node; }
+const dots=document.getElementById('solarDots'), labels=document.getElementById('solarLabels'), spokes=document.getElementById('solarSpokes');
+for(let i=0;i<24;i++) {
+const p=position(i*15), dot=element('circle',{cx:p.x,cy:p.y,r:i%6===0?5:4.5,fill:colors[Math.floor(i/6)],class:'solar-term-dot','data-term':names[i]},dots);
+element('title',{},dot,names[i]);
+}
+for(let i=0;i<4;i++) {
+const angle=i*90, a=position(angle,83), b=position(angle,143), p=position(angle,158);
+element('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'solar-spoke'},spokes);
+element('circle',{cx:b.x,cy:b.y,r:2.4,fill:'#ead0a0'},spokes);
+element('text',{x:p.x,y:p.y+5,class:'solar-anchor','text-anchor':'middle'},labels,names[i*6]);
+const season=position(angle+45,190);
+element('text',{x:season.x,y:season.y+6,class:'solar-season',fill:colors[i],'text-anchor':'middle'},labels,['春','夏','秋','冬'][i]);
+}
+let timer, lastDay, ganzhiTimer;
+function refreshGanzhi(){
+const value=ganzhiState(entries,Date.now()); if(!value)return;
+document.getElementById('ganzhiCard').dataset.date=value.date;
+for(const [key,id] of [['year','ganzhiYear'],['month','ganzhiMonth'],['day','ganzhiDay']]){
+const el=document.getElementById(id);el.replaceChildren();
+if(!value[key]){el.textContent='—';continue;}
+for(const char of value[key]){const token=document.createElement('span'),label=document.createElement('span'),letter=document.createElement('span'),phase=ganzhiElement(char),relation=ganzhiRelation(char);token.className='gz-token';token.title=relation.detail;label.className='gz-god';label.textContent=relation.name;letter.className='gz-char';letter.textContent=char;letter.dataset.element=phase;token.setAttribute('aria-label',char+'，'+relation.detail);token.appendChild(label);token.appendChild(letter);el.appendChild(token);}
+}
+}
+function scheduleGanzhi(){
+clearTimeout(ganzhiTimer);refreshGanzhi();const now=Date.now(),midnight=now+86400000-(now+28800000)%86400000;
+const nextJie=entries.find(e=>e.index%2===0&&Date.parse(e.at)>now);
+const target=nextJie?Math.min(midnight,Date.parse(nextJie.at)):midnight;
+ganzhiTimer=setTimeout(scheduleGanzhi,Math.max(25,target-now+25));
+}
+function refresh(force=false) {
+const now=Date.now(), day=Math.floor((now+28800000)/86400000);
+if (!force && lastDay===day) return;
+lastDay=day;
+const value=solarTermState(entries,now);
+const pointer=document.getElementById('solarPointer'), currentLabel=document.getElementById('solarCurrentLabel');
+if (!value) {
+card.dataset.unavailable='true'; pointer.style.display='none'; currentLabel.textContent='';
+document.getElementById('solarCurrentName').textContent='待更新';
+document.getElementById('solarNextName').textContent='节气数据待更新';
+document.getElementById('solarTargetDate').textContent='当前日期超出已核验的节气表';
+document.getElementById('solarDialDescription').textContent='当前日期不在数据覆盖范围，已停止显示节气进度。';
+delete card.dataset.angle; delete card.dataset.current; delete card.dataset.next; return;
+}
+card.dataset.unavailable='false'; card.dataset.angle=value.angle.toFixed(6); card.dataset.current=value.current.name; card.dataset.next=value.next.name; card.dataset.updatedAt=new Date(now).toISOString();
+pointer.style.display=''; const p=position(value.angle); pointer.setAttribute('transform','translate('+p.x+' '+p.y+')');
+document.getElementById('solarCurrentName').textContent=value.current.name;
+document.getElementById('solarNextName').textContent=value.next.name;
+document.getElementById('solarDays').textContent=value.days>0?value.days:'今天';
+document.getElementById('solarUnit').textContent=value.days>0?'天':'';
+const date=value.next.at.slice(0,10).split('-'), time=value.next.at.slice(11,16);
+document.getElementById('solarTargetDate').textContent=Number(date[1])+'月'+Number(date[2])+'日 '+time;
+const caption=position(value.angle,151), nearestAxis=Math.min(value.angle%90,90-value.angle%90);
+currentLabel.textContent=nearestAxis<12?'':value.current.name;
+currentLabel.setAttribute('x',caption.x); currentLabel.setAttribute('y',caption.y+5);
+document.getElementById('solarDialDescription').textContent='北京时间'+value.today+' '+value.updatedTime+'校准，当前'+value.current.name+'。光点标记本次校准时的节气，右侧显示至下一个节气的日历天数。每日北京时间零点更新，交节当天显示今天。数据来源香港天文台，设备时钟须准确。';
+}
+function schedule() { clearTimeout(timer); refresh(); timer=setTimeout(schedule,86400000-(Date.now()+28800000)%86400000+25); }
+const resume=()=>{schedule();scheduleGanzhi();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);clearTimeout(ganzhiTimer);}else resume();});
+window.addEventListener('focus',resume); window.addEventListener('pageshow',resume);
+schedule();scheduleGanzhi();
+})();
+</script>
+<!-- SOLAR_WIDGET_END --></main></body></html>
