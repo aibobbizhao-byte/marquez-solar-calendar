@@ -39,6 +39,13 @@
 <div class="gz-column"><div class="gz-label">日</div><div class="gz-value" id="ganzhiDay">—</div></div>
 </div>
 </section>
+<style>
+.mc-card{margin:-8px 0 0;border:1px solid rgba(205,127,50,.34);border-radius:20px;background:rgba(98,57,30,.10);padding:18px 16px 14px;color:#ead0a0;text-align:center;font-variant-numeric:tabular-nums}.mc-card h2{font-size:21px;line-height:1.4;font-weight:600;letter-spacing:.045em;color:#f2cd7c;margin:0 0 15px}.mc-week,.mc-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.mc-week{overflow:hidden;border-radius:9px;color:#ead0a0;font-weight:600;font-size:16px;background:#1a0e08}.mc-week span{padding:7px 0}.mc-week span:nth-last-child(-n+2){background:#843327;color:#fff0d4}.mc-days{margin-top:10px;row-gap:6px}.mc-day{display:grid;grid-template-columns:auto auto;align-items:baseline;align-content:center;justify-content:center;column-gap:.22em;row-gap:4px;line-height:1.28;white-space:nowrap;padding:11px 0;font-size:clamp(14px,2.25vw,18px);border-radius:10px}.mc-day span{text-align:center}.mc-num{font-weight:700;font-size:1.36em;color:#fff0d4}.mc-lunar{color:#cdb395}.mc-rest,.mc-rest span,.mc-special{color:#ef8273}.mc-day[aria-current]{background:#a63829;box-shadow:inset 0 0 0 1px rgba(255,196,132,.35)}.mc-day[aria-current] span{color:#fff0d4}@media(max-width:600px){.mc-card{padding:15px 4px 9px}.mc-card h2{font-size:19px;margin-bottom:12px}.mc-week{font-size:14px}.mc-days{row-gap:4px;margin-top:6px}.mc-day{position:relative;font-size:clamp(12px,3.08vw,16px);padding:10px 0;column-gap:.08em;border-radius:7px;row-gap:4px;letter-spacing:-.05em}.mc-day:not([aria-current])::after{content:"";position:absolute;right:0;top:16%;height:68%;border-right:1px solid rgba(205,127,50,.22)}.mc-day.mc-rest+.mc-rest::after,.mc-day:last-child::after{display:none}.mc-num{font-size:1.38em}}@media(max-width:389px){.mc-card{padding-inline:2px}.mc-day{column-gap:0;letter-spacing:-.075em}}@media(max-width:359px){.mc-day{grid-template-columns:auto;justify-items:center;font-size:13px;row-gap:2px;padding:7px 0}.mc-num{grid-row:1}.mc-lunar{grid-row:4}}</style>
+<section class="mc-card" aria-labelledby="monthTitle">
+<h2 id="monthTitle"></h2>
+<div aria-hidden="true" class="mc-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+<div id="monthDays" class="mc-days"></div>
+</section>
 <script id="solar-clock-script">
 (() => {
 'use strict';
@@ -60,6 +67,51 @@ day:pair(dayIndex),available:!!jie};
 const ganzhiElement = function ganzhiElement(char) {
 return '木木火火土土金金水水水土木木土火火土金金土水'['甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥'.indexOf(char)]||'';
 };
+const renderMonth = function renderMonth(iso, entries, lunar, ganzhiState, elementOf) {
+const grid = document.getElementById('monthDays');
+if (!grid || grid.dataset.date === iso) return;
+const [year, month] = iso.split('-').map(Number);
+const first = Date.UTC(year, month - 1, 1);
+const weekday = (new Date(first).getUTCDay() + 6) % 7;
+const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+const terms = new Map(entries.map(e => [e.at.slice(0,10), e.name]));
+const festivals = {'12-24':'平安','12-25':'圣诞'};
+const starts = Object.keys(lunar.starts).sort();
+const names = '初一 初二 初三 初四 初五 初六 初七 初八 初九 初十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十 廿一 廿二 廿三 廿四 廿五 廿六 廿七 廿八 廿九 三十'.split(' ');
+const title = document.getElementById('monthTitle');
+title.textContent = year + '年' + month + '月';
+grid.replaceChildren();
+for (let i=0; i<count; i++) {
+const stamp = first + i*86400000;
+const date = new Date(stamp).toISOString().slice(0,10);
+const start = starts.filter(s=>s<=date).pop();
+const lunarDay = start && date <= lunar.through ?
+(lunar.starts[date] || names[(stamp-Date.parse(start))/86400000]) : '';
+const special = terms.get(date) || festivals[date.slice(5)];
+const label = special || lunarDay;
+const [stem,branch] = ganzhiState(entries,stamp).day;
+const top = stem + elementOf(stem), bottom = branch + elementOf(branch);
+const el = document.createElement('time');
+el.className = 'mc-day';
+el.setAttribute('datetime', date);
+el.setAttribute('aria-label', [date, '星期'+'一二三四五六日'[(weekday+i)%7], lunarDay, special, top, bottom].filter(Boolean).join('，'));
+if (!i) el.style.gridColumnStart=String(weekday+1);
+if ((weekday+i)%7>=5) el.className += ' mc-rest';
+if (date === iso) el.setAttribute('aria-current','date');
+const add = (cls, text) => {
+const span=document.createElement('span');
+span.className=cls;
+span.textContent=text;
+el.appendChild(span);
+};
+add('mc-num',String(i+1));
+add('mc-stem',top);
+add(special ? 'mc-lunar mc-special' : 'mc-lunar',label.replace(/^(闰.)月$/, '$1'));
+add('mc-branch',bottom);
+grid.appendChild(el);
+}
+grid.dataset.date = iso;
+}; const lunar = {"starts":{"2024-12-31":"","2025-01-29":"正月","2025-02-28":"二月","2025-03-29":"三月","2025-04-28":"四月","2025-05-27":"五月","2025-06-25":"六月","2025-07-25":"闰六月","2025-08-23":"七月","2025-09-22":"八月","2025-10-21":"九月","2025-11-20":"十月","2025-12-20":"冬月","2026-01-19":"腊月","2026-02-17":"正月","2026-03-19":"二月","2026-04-17":"三月","2026-05-17":"四月","2026-06-15":"五月","2026-07-14":"六月","2026-08-13":"七月","2026-09-11":"八月","2026-10-10":"九月","2026-11-09":"十月","2026-12-09":"冬月","2027-01-08":"腊月","2027-02-06":"正月","2027-03-08":"二月","2027-04-07":"三月","2027-05-06":"四月","2027-06-05":"五月","2027-07-04":"六月","2027-08-02":"七月","2027-09-01":"八月","2027-09-30":"九月","2027-10-29":"十月","2027-11-28":"冬月","2027-12-28":"腊月","2028-01-26":"正月","2028-02-25":"二月","2028-03-26":"三月","2028-04-25":"四月","2028-05-24":"五月","2028-06-23":"闰五月","2028-07-22":"六月","2028-08-20":"七月","2028-09-19":"八月","2028-10-18":"九月","2028-11-16":"十月","2028-12-16":"冬月"},"through":"2028-12-31"};
 const ganzhiRelation = function ganzhiRelation(char) {
 const stems='甲乙丙丁戊己庚辛壬癸', gods='比肩 劫财 食神 伤官 偏财 正财 七杀 正官 偏印 正印'.split(' ');
 const hidden={子:'癸',丑:'己癸辛',寅:'甲丙戊',卯:'乙',辰:'戊乙癸',巳:'丙戊庚',午:'丁己',未:'己丁乙',申:'庚壬戊',酉:'辛',戌:'戊辛丁',亥:'壬甲'}[char];
@@ -121,6 +173,7 @@ function refresh(force=false) {
 const now=Date.now(), day=Math.floor((now+28800000)/86400000);
 if (!force && lastDay===day) return;
 lastDay=day;
+renderMonth(new Date(now+28800000).toISOString().slice(0,10), entries, lunar, ganzhiState, ganzhiElement);
 const value=solarTermState(entries,now);
 const pointer=document.getElementById('solarPointer'), currentLabel=document.getElementById('solarCurrentLabel');
 if (!value) {
