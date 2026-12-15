@@ -90,6 +90,37 @@
 <div aria-hidden="true" class="mc-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
 <div id="monthDays" class="mc-days"></div>
 </section>
+<style>
+.hours-card{margin:16px 0 0;padding:18px 14px 14px;border:1px solid rgba(205,127,50,.34);border-radius:20px;background:rgba(98,57,30,.10);text-align:center;font-variant-numeric:tabular-nums}
+.hours-card h2{margin:0 0 12px;color:#f2cd7c;letter-spacing:.045em;font-size:21px;font-weight:600;line-height:1.4}
+.hours-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 0;list-style:none;padding:0;margin:0}
+.hour-cell{position:relative;display:grid;justify-items:center;row-gap:6px;padding:11px 0;line-height:1.4;border-radius:9px}
+.hour-cell::before{content:"";position:absolute;left:0;top:16%;height:68%;border-left:1px solid rgba(205,127,50,.22)}
+@media(min-width:641px){.hour-cell:nth-child(6n+1)::before{display:none}}
+.hour-cell[aria-current="time"]{background:rgba(166,56,41,.16);box-shadow:inset 0 0 0 1.5px #c65240}
+.hour-cell[aria-current="time"]::before,.hour-cell[aria-current="time"]+.hour-cell::before{display:none}
+.hour-range{font-size:clamp(12px,1.75vw,15px);color:#fff0d4;white-space:nowrap}
+.hour-pair{display:flex;gap:.48em;font-size:clamp(16px,2.2vw,19px);font-weight:500;letter-spacing:.055em;white-space:nowrap}
+@media(max-width:640px){
+  .hours-card{padding:15px 5px 10px}
+  .hours-card h2{font-size:19px;margin-bottom:8px}
+  .hours-grid{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px}
+  .hour-cell{padding:10px 0;border-radius:7px}
+  .hour-range{font-size:clamp(10px,2.92vw,14px)}
+  .hour-pair{font-size:clamp(12px,3.58vw,17px)}
+}
+@media(min-width:360px) and (max-width:640px){.hour-cell:nth-child(4n+1)::before{display:none}}
+@media(max-width:359px){
+  .hours-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hour-cell:nth-child(3n+1)::before{display:none}
+  .hour-range{font-size:11.5px}
+  .hour-pair{font-size:14px}
+}
+</style>
+<section class="hours-card" aria-labelledby="hoursTitle">
+<h2 id="hoursTitle">今日十二时辰</h2>
+<ol id="hourGrid" class="hours-grid"></ol>
+</section>
 <script id="solar-clock-script">
 (() => {
 'use strict';
@@ -198,9 +229,43 @@ element('text',{x:p.x,y:p.y+5,class:'solar-anchor','text-anchor':'middle'},label
 const season=position(angle+45,190);
 element('text',{x:season.x,y:season.y+6,class:'solar-season',fill:colors[i],'text-anchor':'middle'},labels,['春','夏','秋','冬'][i]);
 }
+// One continuous Zi hour from 23:00 through 00:59. The date and day pillar still roll at midnight.
+function renderHours(now, dayStem) {
+  const grid=document.getElementById('hourGrid');
+  const stems='甲乙丙丁戊己庚辛壬癸', branches='子丑寅卯辰巳午未申酉戌亥';
+  const hour=new Date(now+28800000).getUTCHours();
+  const active=Math.floor((hour+1)/2)%12;
+  const dayIndex=stems.indexOf(dayStem);
+  const clock=h=>String(h).padStart(2,'0')+':00';
+  const items=document.createDocumentFragment();
+  for(let i=0;i<12;i++){
+    const lateZi=i===0 && hour===23;
+    const stem=stems[(2*(dayIndex+Number(lateZi))+i)%10], branch=branches[i];
+    const start=clock((2*i+23)%24),end=clock(2*i+1);
+    const item=document.createElement('li');
+    item.className='hour-cell';
+    if(i===active)item.setAttribute('aria-current','time');
+    const range=document.createElement('span');
+    range.className='hour-range';
+    range.textContent=start+'–'+end;
+    const pair=document.createElement('span');
+    pair.className='hour-pair';
+    for(const char of [stem,branch]){
+      const part=document.createElement('span');
+      part.dataset.element=ganzhiElement(char);
+      part.textContent=char+part.dataset.element;
+      pair.appendChild(part);
+    }
+    item.setAttribute('aria-label',branch+'时，'+start+'至'+end+'，'+pair.textContent);
+    item.append(range,pair);
+    items.appendChild(item);
+  }
+  grid.replaceChildren(items);
+}
 let timer, lastDay, ganzhiTimer;
-function refreshGanzhi(){
-const value=ganzhiState(entries,Date.now()); if(!value)return;
+function refreshGanzhi(now){
+const value=ganzhiState(entries,now); if(!value)return;
+renderHours(now,value.day[0]);
 document.getElementById('ganzhiCard').dataset.date=value.date;
 for(const [key,id] of [['year','ganzhiYear'],['month','ganzhiMonth'],['day','ganzhiDay']]){
 const el=document.getElementById(id);el.replaceChildren();
@@ -209,9 +274,12 @@ for(const char of value[key]){const token=document.createElement('span'),label=d
 }
 }
 function scheduleGanzhi(){
-clearTimeout(ganzhiTimer);refreshGanzhi();const now=Date.now(),midnight=now+86400000-(now+28800000)%86400000;
+clearTimeout(ganzhiTimer);
+const now=Date.now(),midnight=now+86400000-(now+28800000)%86400000;
+refreshGanzhi(now);
+const nextHour=now+7200000-(now+28800000+3600000)%7200000;
 const nextJie=entries.find(e=>e.index%2===0&&Date.parse(e.at)>now);
-const target=nextJie?Math.min(midnight,Date.parse(nextJie.at)):midnight;
+const target=Math.min(nextHour,midnight,nextJie?Date.parse(nextJie.at):Infinity);
 ganzhiTimer=setTimeout(scheduleGanzhi,Math.max(25,target-now+25));
 }
 function refresh(force=false) {
